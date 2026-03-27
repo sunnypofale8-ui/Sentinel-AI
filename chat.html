@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel AI - Study Assistant</title>
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+
+
+</head>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: #f4f6f9;
+        color: #111827;
+        height: 100vh;
+        display: flex;
+        overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 260px;
+        background: white;
+        border-right: 1px solid #e5e7eb;
+        display: flex;
+        flex-direction: column;
+        padding: 14px;
+    }
+
+    .logo {
+        font-size: 34px;
+        font-weight: 700;
+        color: #1f4037;
+        margin-bottom: 16px;
+    }
+
+    .new-chat-btn {
+        display: block;
+        text-decoration: none;
+        background: linear-gradient(90deg, #1f4037, #99f2c8);
+        color: white;
+        text-align: left;
+        padding: 16px 18px;
+        font-size: 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        margin-bottom: 18px;
+        border: 1px solid #e5e7eb;
+        transition: 0.2s;
+    }
+
+    .new-chat-btn:hover {
+        background: #f3f4f6;
+    }
+
+    .chat-history-title {
+        font-size: 16px;
+        color: #6b7280;
+        margin-bottom: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .chat-list {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .chat-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 6px;
+        transition: 0.2s;
+    }
+
+    .chat-item:hover {
+        background: #f3f4f6;
+    }
+
+    .chat-item.active {
+        background: #ececec;
+    }
+
+    .chat-link {
+        flex: 1;
+        text-decoration: none;
+        color: #111827;
+        min-width: 0;
+    }
+
+    .chat-title {
+        font-size: 19px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .delete-btn {
+        text-decoration: none;
+        color: #6b7280;
+        font-size: 18px;
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+
+    .delete-btn:hover {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    /* Main area */
+    .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        background: linear-gradient(135deg, #e8fff5, #f4f8ff);
+    }
+
+    .chat-header {
+        height: 60px;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+        font-size: 24px;
+        font-weight: 700;
+        color: #1f4037;
+        border-bottom: none;
+    }
+
+    .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 0 140px;
+        scroll-behavior: smooth;
+    }
+
+    .message-row {
+        width: 100%;
+        padding: 24px 0;
+    }
+
+    .message-row.user-row {
+        background: #ffffff;
+    }
+
+    .message-row.ai-row {
+        background: #f1f5f9;
+    }
+
+    .message-box {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 24px;
+    }
+
+    .message-label {
+        font-size: 20px;
+        font-weight: 700;
+        color: #6b7280;
+        margin-bottom: 10px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+    }
+
+    .message-content-wrapper {
+        position: relative;
+        margin-top: 8px;
+    }
+
+    .copy-btn {
+        position: absolute;
+        top: -40px;
+        right: 0px;
+        background: #f3f4f6;
+        border: 1px solid #d1d5db;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 20px;
+        font-weight: 700;
+        cursor: pointer;
+        opacity: 0;
+        transition: 0.2s;
+    }
+
+    .message-content-wrapper:hover .copy-btn {
+        opacity: 1;
+    }
+
+    .copy-btn:hover {
+        background: #e5e7eb;
+    }
+
+    .message-content {
+        font-size: 25px;
+        line-height: 1.9;
+        font-weight: 600;
+        color: #111827;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        padding: 18px;
+        border-radius: 12px;
+        background: white;
+        border: 1px solid #e5e7eb;
+    }
+
+    .input-area {
+        position: fixed;
+        left: 260px;
+        right: 0;
+        bottom: 0;
+        padding: 20px 24px 28px;
+        background: linear-gradient(to top, #f9f9f9 75%, rgba(249,249,249,0));
+    }
+
+    .input-form {
+        max-width: 860px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        border: 2px solid #1f4037;
+        border-radius: 18px;
+        padding: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        transition: 0.2s;
+    }
+
+    .input-form input[type="text"] {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 25px;
+        padding: 14px;
+        background: transparent;
+        color: #111827;
+        min-width: 0;
+    }
+
+    .input-form input::placeholder {
+        color: #9ca3af;
+    }
+
+    .input-form:focus-within {
+        border: 2px solid #34d399;
+        box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+    }
+
+   .file-btn {
+    border: none;
+    background: transparent;
+    color: #7c3aed;
+    cursor: pointer;
+    font-size: 34px;
+    font-weight: 700;
+    padding: 0 8px;
+    width: auto;
+    height: auto;
+    flex-shrink: 0;
+    box-shadow: none;
+    outline: none;
+}
+
+ .send-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #1f4037, #4ade80);
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Hover effect */
+.send-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+
+/* Click effect */
+.send-btn:active {
+    transform: scale(0.9);
+}
+
+/* Disabled state */
+.send-btn.disabled {
+    background: #d1d5db;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+    
+
+.file-btn:hover {
+    background: transparent;
+    opacity: 0.8;
+}
+
+   
+
+.input-icon {
+    font-size: 28px;
+    margin-right: 8px;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+}
+
+    .empty-state {
+        max-width: 760px;
+        margin: 90px auto 0;
+        text-align: center;
+        padding: 0 24px;
+    }
+
+    .empty-state h2 {
+        color: #111827;
+        font-size: 42px;
+        margin-bottom: 14px;
+    }
+
+    .empty-state p {
+        color: #6b7280;
+        font-size: 19px;
+        line-height: 1.8;
+    }
+
+    .back-btn {
+        text-decoration: none;
+        background: linear-gradient(90deg, #1f4037, #99f2c8);
+        color: white;
+        padding: 16px 18px;
+        font-size: 18px;
+        border-radius: 14px;
+        font-weight: 700;
+        margin-top: 10px;
+        text-align: left;
+        transition: 0.2s;
+    }
+
+    .back-btn:hover {
+        opacity: 0.9;
+    }
+
+    .thinking-box {
+        max-width: 900px;
+        margin: 10px auto 20px auto;
+        padding: 14px 18px;
+        background: #eef7f3;
+        border: 1px solid #cfe8dd;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f4037;
+    }
+
+    .file-name-preview {
+        font-size: 14px;
+        color: #1f4037;
+        font-weight: 600;
+        max-width: 180px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: none;
+        flex-shrink: 1;
+    }
+
+    pre {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        padding: 14px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 10px 0 0;
+    }
+
+    code {
+        font-family: Consolas, monospace;
+    }
+
+    @media (max-width: 900px) {
+        .sidebar {
+            display: none;
+        }
+
+        .input-area {
+            left: 0;
+        }
+
+        .message-box {
+            padding: 0 16px;
+        }
+
+        .empty-state h2 {
+            font-size: 28px;
+        }
+    }
+
+
+.code-block {
+    margin-top: 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #f9fafb;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: #f3f4f6;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.code-copy-btn {
+    border: none;
+    background:  #e5e7eb;
+    color: #111827;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.code-copy-btn:hover {
+    background:#d1d5db;
+}
+
+.code-block pre {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+    background: #f9fafb;
+    color: #111827;
+    font-size: 25px;
+    line-height: 1.8;
+}
+
+.code-block code {
+    font-family: Consolas, "Courier New", monospace;
+    white-space: pre;
+    font-size: 25px;
+    
+}
+
+
+
+/* 🔥 Robot Styles */
+#ai-robot {
+    position: fixed;
+    bottom: 20px;
+    right: 50px;
+    width: 300px;
+    height: 500px;
+    z-index: 9999;
+    pointer-events: none;
+    transition: transform 0.5s ease-in-out;
+}
+#ai-robot img {
+    width: 120%;
+    height: 120%;
+}
+
+
+.robot-thinking-box {
+    position: fixed;
+    bottom: 400px;  /* 👈 HEAD ke upar shift */
+    right: 220px;   /* 👈 thoda left lao */
+
+    max-width: 260px;
+    padding: 14px 18px;
+    background: #ffffff;
+    border-radius: 20px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #1f4037;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    
+   font-size: 22px;
+    font-weight: 600;
+    color: #1f4037;
+   
+    z-index: 9999;
+    display: none;
+}
+
+/* ☁️ Cloud circles */
+.robot-thinking-box::before,
+.robot-thinking-box::after {
+    content: "";
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+}
+
+/* small bubble */
+.robot-thinking-box::before {
+    width: 16px;
+    height: 16px;
+    bottom: -10px;
+    right: 30px;
+}
+
+/* medium bubble */
+.robot-thinking-box::after {
+    width: 10px;
+    height: 10px;
+    bottom: -20px;
+    right: 20px;
+}
+
+
+
+
+
+#mic-btn {
+    font-size: 25px;
+    padding: 8px 12px;
+    border-radius: 50%;
+    border: none;
+    background: #4caf50;
+    color: white;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+#mic-btn:hover {
+    background:#388e3c;  /* 👈 thoda light black hover */
+
+}
+
+</style>
+
+
+<body>
+    <div class="sidebar">
+        <div class="logo">Sentinel AI</div>
+
+        <a href="{{ url_for('new_chat') }}" class="new-chat-btn">✨ New Chat</a>
+
+        <div class="chat-history-title">Recent Chats</div>
+
+        <div class="chat-list">
+            {% for c in chats %}
+                <div class="chat-item {% if chat and c.id == chat.id %}active{% endif %}">
+                    <a href="/ai/{{ c.id }}" class="chat-link">
+                        <div class="chat-title">{{ c.title or ('Chat #' ~ c.id) }}</div>
+                    </a>
+                    <a href="/delete_chat/{{ c.id }}" class="delete-btn"
+                       onclick="return confirm('Delete this chat?')">✕</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <a href="{{ url_for('dashboard') }}" class="back-btn">Back</a>
+    </div>
+
+    <div class="main">
+        <div class="chat-header">
+            {{ chat.title if chat and chat.title else "Study Assistant" }}
+        </div>
+
+        <div class="messages" id="messages">
+
+           <!-- 🔥 Robot Thinking Cloud -->
+
+            <div id="thinking-box" class="thinking-box" style="display:none;">
+                🤖 Sentinel AI is thinking...
+            </div>
+
+
+
+            {% if messages and messages|length > 0 %}
+                {% for msg in messages %}
+                    {% if msg.role == "user" %}
+                        <div class="message-row user-row">
+                            <div class="message-box">
+                                <div class="message-label">You</div>
+                                <div class="message-content-wrapper">
+                <button class="copy-btn" onclick="copyText(this)">Copy</button>
+            <div class="message-content">{{ msg.content }}</div>
+        </div>
+    </div>
+</div>
+                                   
+
+                              
+  {% else %}
+                                  
+    <div class="message-row ai-row">
+    <div class="message-box">
+        <div class="message-label">SENTINEL AI</div>
+        <div class="message-content-wrapper">
+            <button class="copy-btn" onclick="copyText(this)">Copy</button>
+            <div class="message-content">{{ msg.content }}</div>
+        </div>
+    </div>
+</div>
+                              
+
+
+
+
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+        </div>
+
+        <div class="input-area">
+            <form method="POST" enctype="multipart/form-data" class="input-form">
+
+                <span class="input-icon">🔍</span>
+
+                <input type="text" name="message" id="messageInput" placeholder="Ask anything...">
+
+                <input type="file" name="file" id="fileInput" style="display:none;">
+
+                <button type="button" class="file-btn" onclick="document.getElementById('fileInput').click()">➕</button>
+
+                <span id="fileNamePreview" class="file-name-preview"></span>
+
+  <button onclick="startListening()" id="mic-btn">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+        <path d="M12 15c1.66 0 3-1.34 3-3V5a3 3 0 0 0-6 0v7c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V22h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+    </svg>
+</button>
+
+               <button type="submit" class="send-btn" id="sendBtn">🚀</button>
+
+            </form>
+        </div>
+    </div>
+
+
+<div id="ai-robot">
+<img src="{{ url_for('static', filename='images/robot_blink.gif') }}" alt="Sentinel AI Robot">
+</div>
+
+<div id="robot-thinking-box" class="robot-thinking-box" style="display:none;">
+    Hello 👋 I’m Sentinel AI, Your Study Assistant 🤓
+</div>
+
+
+<!-- 🔥 ONLY ONE SCRIPT — NEW LOGIC -->
+<script>
+const form = document.querySelector(".input-form");
+const msgBox = document.getElementById("messages");
+const thinkingBox = document.getElementById("thinking-box");
+const fileInput = document.getElementById("fileInput");
+const fileNamePreview = document.getElementById("fileNamePreview");
+
+function scrollBottom() {
+    msgBox.scrollTo({
+        top: msgBox.scrollHeight,
+        behavior: "smooth"
+    });
+}
+
+function typeText(element, text, speed = 15) {
+    let i = 0;
+    let plainText = "";
+
+    function typing() {
+        if (i < text.length) {
+            plainText += text.charAt(i);
+            element.innerText = plainText;
+            i++;
+            scrollBottom();
+            setTimeout(typing, speed);
+        } else {
+            element.innerHTML = renderMessageContent(text);
+
+            setTimeout(() => {
+                document.querySelectorAll("pre code").forEach(block => {
+                    hljs.highlightElement(block);
+                });
+            }, 50);
+
+            scrollBottom();
+
+
+               if (callback) callback();
+        }
+    }
+
+    typing();
+}
+
+
+function addMessage(role, content) {
+    const row = document.createElement("div");
+    row.className = `message-row ${role === "user" ? "user-row" : "ai-row"}`;
+
+    row.innerHTML = `
+        <div class="message-box">
+            <div class="message-label">${role === "user" ? "You" : "SENTINEL AI"}</div>
+            <div class="message-content-wrapper">
+                <button class="copy-btn" onclick="copyText(this)">Copy</button>
+                <div class="message-content"></div>
+            </div>
+        </div>
+    `;
+
+    msgBox.appendChild(row);
+    scrollBottom();
+
+    return row.querySelector(".message-content");
+}
+
+if (fileInput) {
+    fileInput.addEventListener("change", function() {
+        if (this.files.length > 0) {
+            fileNamePreview.style.display = "inline-block";
+            fileNamePreview.innerText = "📎 " + this.files[0].name;
+        } else {
+            fileNamePreview.style.display = "none";
+            fileNamePreview.innerText = "";
+        }
+    });
+}
+
+form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const input = document.getElementById("messageInput");
+    const message = input.value.trim();
+    robotThinkingBox.style.display = "none";
+
+// 👉 Detect "Hi" start command
+if (["hi", "hello", "hey"].includes(message.toLowerCase())) {
+
+    // 👉 robot bubble hide instantly
+    robotThinkingBox.style.display = "none";
+
+    // 👉 save message temporarily
+    localStorage.setItem("startMessage", message);
+    localStorage.setItem("userStarted", "true");
+
+    // 👉 open new chat
+    window.location.href = "/new_chat";
+    return;
+}
+
+
+
+
+
+
+    const file = fileInput.files[0];
+
+    if (!message && !file) return;
+
+    let displayText = message;
+
+    if (file) {
+        displayText = message
+            ? `${message}\n\n📎 Uploaded file: ${file.name}`
+            : `📎 Uploaded file: ${file.name}`;
+    }
+
+    addMessage("user", displayText).innerText = displayText;
+
+    input.value = "";
+    fileInput.value = "";
+    fileNamePreview.style.display = "none";
+
+    thinkingBox.style.display = "block";
+    thinkingBox.innerText = "🤖 Sentinel AI is analyzing...";
+   
+    robotThinking();   // 👈 ADD THIS LINE
+
+    scrollBottom();
+
+    setTimeout(() => {
+        thinkingBox.innerText = "✨ Preparing best answer...";
+    }, 800);
+
+    try {
+        const formData = new FormData();
+        formData.append("message", message);
+        if (file) formData.append("file", file);
+
+        const response = await fetch(window.location.pathname, {
+            method: "POST",
+            body: formData
+        });
+
+        const html = await response.text();
+
+        const tempDiv = document.createElement("div");
+        tempDiv.innerHTML = html;
+
+        const lastAI = tempDiv.querySelectorAll(".ai-row .message-content");
+        const lastReply = lastAI[lastAI.length - 1]?.innerText || "No response";
+
+setTimeout(() => {
+    thinkingBox.style.display = "none";
+    robotStop();
+
+    const aiBox = addMessage("ai", "");
+    typeText(aiBox, lastReply, 12);
+
+    // 🟡 AFTER ANSWER → SAME BOX reuse
+    setTimeout(() => {
+        robotThinkingBox.style.display = "block";
+        robotThinkingBox.innerText =
+            robotThinkingBox.innerText =
+"📖 Take a moment to read this carefully.\nIf anything feels unclear, just ask me — I’m right here 🤝🤓";
+    }, 1200);
+
+}, 1500);
+
+
+
+
+    } catch (error) {
+        thinkingBox.style.display = "none";
+        addMessage("ai", "Error: " + error.message);
+    }
+});
+</script>
+
+<script>
+const input = document.getElementById("messageInput");
+const sendBtn = document.getElementById("sendBtn");
+
+function toggleSendButton() {
+    if (input.value.trim().length > 0) {
+        sendBtn.classList.remove("disabled");
+    } else {
+        sendBtn.classList.add("disabled");
+    }
+}
+
+input.addEventListener("input", toggleSendButton);
+
+// initial state
+toggleSendButton();
+</script>
+
+<script>
+document.querySelector(".input-form").addEventListener("submit", function(e) {
+    if (input.value.trim() === "") {
+        e.preventDefault();
+    }
+});
+</script>
+
+<script>
+function copyText(btn) {
+    const text = btn.nextElementSibling.innerText;
+
+    navigator.clipboard.writeText(text).then(() => {
+        btn.innerText = "Copied!";
+        setTimeout(() => {
+            btn.innerText = "Copy";
+        }, 1500);
+    });
+}
+</script>
+
+
+
+<script>
+function escapeHtml(text) {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
+function copyCode(btn) {
+    const code = btn.closest(".code-block").querySelector("code").innerText;
+
+    navigator.clipboard.writeText(code).then(() => {
+        btn.innerText = "Copied!";
+        setTimeout(() => {
+            btn.innerText = "Copy Code";
+        }, 1500);
+    });
+}
+
+function renderMessageContent(text) {
+    const escaped = escapeHtml(text);
+    const codeBlocks = [];
+
+    let html = escaped.replace(/```(\w+)?\n([\s\S]*?)```/g, function(match, lang, code) {
+        const language = lang ? lang : "code";
+
+        const blockHtml = `
+            <div class="code-block">
+                <div class="code-header">
+                    <span>${language}</span>
+                    <button class="code-copy-btn" onclick="copyCode(this)">Copy Code</button>
+                </div>
+                <pre><code class="language-${language}">${code.trim()}</code></pre>
+            </div>
+        `;
+
+        codeBlocks.push(blockHtml);
+        return `@@CODEBLOCK_${codeBlocks.length - 1}@@`;
+    });
+
+    html = html.replace(/\n/g, "<br>");
+
+    html = html.replace(/@@CODEBLOCK_(\d+)@@/g, function(match, index) {
+        return codeBlocks[index];
+    });
+
+    return html;
+}
+
+</script>
+
+<script>
+window.addEventListener("load", function() {
+    document.querySelectorAll(".message-content").forEach(el => {
+        const originalText = el.innerText;
+        el.innerHTML = renderMessageContent(originalText);
+    });
+
+    document.querySelectorAll("pre code").forEach(block => {
+        hljs.highlightElement(block);
+    });
+});
+</script>
+
+
+
+
+<script>
+window.addEventListener("load", () => {
+
+    const startMsg = localStorage.getItem("startMessage");
+
+    // 🟢 NEW CHAT PAGE
+    if (startMsg) {
+
+        robotThinkingBox.style.display = "block";
+        robotThinkingBox.innerText =
+            "Hey 👋 I'm ready!\nAsk me anything 🤓";
+
+        // AI greeting bhi show karna ho to:
+        const aiBox = addMessage("ai", "");
+        typeText(aiBox, "Hi! I’m Sentinel AI 🤓 How can I help you?", 15);
+
+        localStorage.removeItem("startMessage");
+        return;
+    }
+
+    // 🟢 START PAGE
+    setTimeout(() => {
+        robotThinkingBox.style.display = "block";
+        robotThinkingBox.innerText =
+            "Hello 👋 I’m Sentinel AI 🤓\nYour study assistant\nSay 'Hi' to start!";
+    }, 1500);
+
+});
+</script>
+
+
+
+
+
+
+
+<script>
+const robot = document.getElementById("ai-robot");
+const robotThinkingBox = document.getElementById("robot-thinking-box");
+
+// 🤖 Idle animation (slight move)
+function robotIdleAnimation() {
+    robot.style.transform = `rotate(${Math.sin(Date.now() / 600) * 3}deg)`;
+    requestAnimationFrame(robotIdleAnimation);
+}
+robotIdleAnimation();
+
+// 👋 Page load greeting
+let greeted = false;
+
+
+// 🧠 User message → show thinking
+function robotThinking() {
+    robotThinkingBox.style.display = "block";
+    robotThinkingBox.innerText = "🤖🤔 okay... analyzing your question for better solution...🤓";
+}
+
+// ❌ Hide thinking
+function robotStop() {
+    robotThinkingBox.style.display = "none";
+}
+</script>
+
+
+<script>
+function startListening() {
+
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    // 🎤 start
+    recognition.onstart = () => {
+        document.getElementById("mic-btn").style.background = "#ff4d4d";
+    };
+
+ 
+
+
+// 🎤 result (MAIN PART)
+recognition.onresult = (event) => {
+
+    console.log("Speech detected");
+
+    const speechText = event.results[0][0].transcript;
+    console.log("You said:", speechText);
+
+    const inputBox = document.getElementById("messageInput");
+
+    if (inputBox) {
+        inputBox.value = speechText;
+
+        // 🔥 IMPORTANT: input event trigger
+        inputBox.dispatchEvent(new Event("input"));
+
+    } else {
+        alert("Input box not found!");
+    }
+};
+
+    // 🎤 end
+    recognition.onend = () => {
+        document.getElementById("mic-btn").style.background = "#000";
+    };
+
+    recognition.onerror = (event) => {
+        console.log("Error:", event.error);
+    };
+
+    recognition.start();
+}
+</script>
+
+
+</body>
+</html>

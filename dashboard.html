@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sentinel AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+   <style>
+
+/* ===== PREMIUM DASHBOARD UI (SAFE VERSION) ===== */
+
+body {
+    background: linear-gradient(135deg, #f0f7f4, #e0f2f1, #e8f5e9);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at top right, rgba(255,255,255,0.2), transparent);
+    pointer-events: none;
+}
+
+
+/* 🔥 GLOW BORDER (NO CLICK BLOCK) */
+.module-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+background: linear-gradient(
+        120deg,
+        rgba(255,255,255,0.3),
+        transparent
+    );
+    pointer-events: none;
+}
+
+/* HOVER EFFECT */
+.module-card:hover::before {
+    opacity: 1;
+}
+
+.module-card:hover {
+    transform: translateY(-12px) scale(1.04);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+
+/* ICON STYLE */
+.module-card img {
+    width: 65px;
+    margin-bottom: 15px;
+    transition: 0.3s;
+}
+
+.module-card:hover img {
+    transform: rotate(5deg) scale(1.1);
+}
+
+/* BUTTON STYLE */
+button {
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    z-index: 2; /* ✅ click safe */
+}
+
+/* BUTTON HOVER */
+button:hover {
+    transform: scale(1.08);
+}
+
+/* BUTTON SHINE EFFECT */
+button::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.6), transparent);
+    transition: 0.5s;
+}
+
+button:hover::after {
+    left: 100%;
+}
+
+/* LINKS SAFE */
+.module-card a {
+    position: relative;
+    z-index: 2;
+    text-decoration: none;
+}
+
+/* TEXT SPACING */
+.module-card p {
+    font-size: 22px;   /* 🔥 pehle chhota tha, ab readable */
+    font-weight: 600;  /* thoda bold feel */
+    line-height: 1.6;  /* spacing better */
+    color: #333;
+}
+
+/* TITLE STYLE */
+h2 {
+    font-size: 30px;
+    letter-spacing: 1px;
+}
+
+/* MODULES LAYOUT */
+.modules {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+/* ENTRY ANIMATION */
+.module-card {
+    animation: fadeUp 0.6s ease forwards;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-content p {
+    font-size: 25px !important;   /* 🔥 FORCE APPLY */
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: 0.5px;
+}
+
+
+
+.hero-content h1 {
+    margin-bottom: 10px;
+}
+
+.hero-content p {
+    margin-top: 5px;
+}
+
+.dashboard-stats .stat-card p {
+    font-size: 20px;   /* 🔥 bada aur readable */
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.dashboard-stats .stat-card h3 {
+    margin-bottom: 8px;
+}
+
+.dashboard-stats .stat-card p {
+    margin-top: 5px;
+}
+
+
+
+.nav-links a {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-left: 20px;
+
+}
+
+.nav-links a:hover {
+    text-decoration: underline;
+}
+
+
+
+
+/* ===== GLASS EFFECT ===== */
+.module-card {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+
+/* ===== HOVER ANIMATION ===== */
+.module-card:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+/* ===== GLOW EFFECT ===== */
+.module-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(76,175,80,0.4), rgba(129,199,132,0.4));
+    opacity: 0;
+    transition: 0.3s;
+    z-index: 0;
+}
+
+.module-card:hover::after {
+    opacity: 1;
+}
+
+/* TEXT ABOVE GLOW */
+.module-card * {
+    position: relative;
+    z-index: 2;
+}
+
+.dashboard-hero {
+    background: rgba(255,255,255,0.3);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    margin: 20px;
+    padding: 20px;
+}
+
+.module-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 25px;
+    background: linear-gradient(135deg, #4caf50, #81c784);
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.module-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+
+/* Container for stats + robot */
+.dashboard-stats-container {
+    display: flex;
+    align-items: flex-start; /* top aligned */
+    justify-content: flex-start;
+    gap: 30px; /* space between stats and robot */
+    position: relative;
+    left: 100px;
+    margin-bottom:15px;
+       margin-top: 0;
+}
+
+/* Stats boxes in horizontal line */
+.dashboard-stats {
+    display: flex;
+    gap: 20px; /* space between boxes */
+      margin-left: 500px
+}
+
+/* Individual stat card */
+.stat-card {
+    width: 220px;  /* fixed width */
+    height: 120px; /* fixed height */
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(15px);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+
+.hero-robot-container { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; /* Naya code for positioning */ position: relative; top: -250px; /* upar shift karne ke liye */ right: -200px; /* right side shift karne ke liye */ }
+
+
+
+/* 🔥 Robot Styles */
+#ai-robot {
+    position: fixed;
+    bottom: 20px;
+    right: 50px;
+    width: 300px;
+    height: 500px;
+    z-index: 9999;
+    pointer-events: none;
+    transition: transform 0.5s ease-in-out;
+}
+#ai-robot img {
+    width: 120%;
+    height: 200%;
+}
+
+
+.robot-thinking-box {
+    position: fixed;
+    bottom: 750px;  /* 👈 HEAD ke upar shift */
+    right: 400px;   /* 👈 thoda left lao */
+
+    max-width: 260px;
+    padding: 14px 18px;
+    background: #ffffff;
+    border-radius: 20px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #1f4037;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    
+   font-size: 22px;
+    font-weight: 600;
+    color: #1f4037;
+   
+    z-index: 9999;
+    display: none;
+}
+
+/* ☁️ Cloud circles */
+.robot-thinking-box::before,
+.robot-thinking-box::after {
+    content: "";
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+}
+
+/* small bubble */
+.robot-thinking-box::before {
+    width: 16px;
+    height: 16px;
+    bottom: -10px;
+    right: 30px;
+}
+
+/* medium bubble */
+.robot-thinking-box::after {
+    width: 10px;
+    height: 10px;
+    bottom: -20px;
+    right: 20px;
+}
+
+
+
+.modules-section {
+    margin-top: -500px; /* 👈 gap cover karega */
+}
+
+
+</style>
+
+
+
+</head>
+<body>
+
+
+    <header class="navbar">
+        <div class="logo">Sentinel AI</div>
+
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('ai_home') }}">AI Assistant</a>
+            <a href="{{ url_for('profile') }}">👤 {{ session['user'] }}</a>
+        </div>
+    </header>
+
+ 
+
+.<section class="dashboard-hero"> <div class="hero-content"> <h1>Welcome, {{ session['user'] }} 👋</h1> <p>Your smart study assistant and cyber safety shield.</p> </div> </section> <section class="dashboard-stats"> <div class="stat-card"> <h3>AI Powered</h3> <p>Study help anytime</p> </div> <div class="stat-card"> <h3>Cyber Safety</h3> <p>Protecting you from online threats 24/7</p> </div> </div> <div class="hero-robot-container"> <img src="{{ url_for('static', filename='images/robot_blink.gif')  }}"> <div id="robot-thinking-box" class="robot-thinking-box"></div </div> </section>
+
+
+    <section class="modules-section">
+        <h2>Main Modules</h2>
+
+        <div class="module-grid">
+
+            <div class="module-card">
+                <div class="module-icon">🤖</div>
+                <h3>AI Study Assistant</h3>
+                <p>Ask any study doubt, generate notes, explain concepts, and get smart answers instantly.</p>
+                <a href="{{ url_for('ai_home') }}" class="module-btn">Open Assistant</a>
+            </div>
+
+          <div class="module-card">
+    <div class="module-icon">📰</div>
+    <h3>Fake News Checker</h3>
+    <p>Check suspicious News ,Articals with AI explanation.</p>
+    <a href="/fake-news-checker" class="module-btn">Open Checker</a>
+</div>
+
+            <div class="module-card">
+                <div class="module-icon">🔐</div>
+                <h3>Cyber Safety Scanner</h3>
+                <p>Analyze risky emails, URLs, and scam-like content for students.</p>
+               <a href="/cyber-scan" class="module-btn">Open Scanner</a>
+            </div>
+
+        </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const thinkingBox = document.getElementById("robot-thinking-box");
+
+    // Make sure box is visible initially
+    thinkingBox.style.display = "block";
+    thinkingBox.innerHTML = "";
+
+    // Welcome messages array
+    const messages = [
+        "Hello! I’m Sentinel AI 🤖 – your personal study assistant. Let’s make learning smarter and faster!",
+        "Need quick answers? I can explain concepts in simple language within seconds.",
+        "Struggling with a topic? I provide easy-to-understand summaries and examples for all subjects.",
+        "I can generate study notes, solve problems, and even give you practice questions instantly.",
+        "Tell me a topic and watch me make it easy for you to learn!",
+        "Once your studies are sorted, I can help you stay safe online with Cyber Risk Scanner.",
+        "I can also verify news articles to make sure you get the right information.",
+        "Let’s start your learning journey with your AI friend! 🚀🤖📚"
+    ];
+
+    // Check if messages already shown in this user session
+    const welcomeShown = sessionStorage.getItem("dashboardWelcomeShown");
+    if (welcomeShown !== "true") {
+        let delay = 500;
+        const interval = 4000;
+
+        messages.forEach((msg) => {
+            setTimeout(() => {
+                // Clear previous message
+                thinkingBox.innerHTML = "";
+
+                // Create new message box
+                const messageDiv = document.createElement("div");
+                messageDiv.classList.add("robot-message");
+                messageDiv.innerText = msg;
+
+                // Fade-in effect
+                messageDiv.style.opacity = 0;
+                messageDiv.style.transition = "opacity 0.5s";
+                thinkingBox.appendChild(messageDiv);
+                setTimeout(() => { messageDiv.style.opacity = 1; }, 50);
+
+            }, delay);
+
+            delay += interval;
+        });
+
+        // Mark as shown for this session
+        sessionStorage.setItem("dashboardWelcomeShown", "true");
+    }
+
+    // Attach hide logic to all modules and nav links
+    const clickableFeatures = document.querySelectorAll(".module-btn, .nav-links a");
+    clickableFeatures.forEach(el => {
+        el.addEventListener("click", () => {
+            thinkingBox.style.display = "none"; // hide instantly
+        });
+    });
+});
+</script>
+
+</body>
+</html>

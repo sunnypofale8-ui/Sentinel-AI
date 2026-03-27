@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Checker - Sentinel AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(180deg, #eef3f6, #f7f9fb);
+            color: #12343b;
+        }
+
+        .topbar {
+            background: linear-gradient(90deg, #1f4d3f, #8ee3b5);
+            padding: 18px 30px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+
+        .checker-container {
+            max-width: 920px;
+            margin: 55px auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 14px 35px rgba(0,0,0,0.08);
+            padding: 38px;
+        }
+
+        .checker-container h1 {
+            text-align: center;
+            margin: 0 0 10px;
+            color: #12343b;
+            font-size: 38px;
+        }
+
+        .checker-container p {
+            text-align: center;
+            color: #5b6b73;
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+
+        .smart-input-wrap {
+            margin-top: 10px;
+        }
+
+        .smart-input-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+            border: 2px solid #cfd8dc;
+            border-radius: 22px;
+            padding: 12px 14px 12px 18px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.06);
+            transition: 0.25s ease;
+        }
+
+        .smart-input-box:focus-within {
+            border-color: #4fb286;
+            box-shadow: 0 0 0 4px rgba(79,178,134,0.14);
+        }
+
+        .news-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 18px;
+            color: #12343b;
+            background: transparent;
+            padding: 10px 6px;
+        }
+
+        .news-input::placeholder {
+            color: #7d8d94;
+        }
+
+        .upload-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-size: 25px;
+            background: #f3f7f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.25s ease;
+        }
+
+        .upload-btn:hover {
+            background: #e8f4ee;
+            transform: translateY(-1px);
+        }
+
+        .analyze-btn {
+            border: none;
+            border-radius: 16px;
+            padding: 14px 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(90deg, #1f4d3f, #8ee3b5);
+            box-shadow: 0 8px 18px rgba(31, 77, 63, 0.18);
+            transition: 0.25s ease;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.96;
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hidden-file-input {
+            display: none;
+        }
+
+        .file-name-preview {
+            margin-top: 12px;
+            color: #45636c;
+            font-weight: 600;
+            font-size: 20px;
+            min-height: 22px;
+        }
+
+        .loading-text {
+            color: #45636c;
+            display: none;
+            font-weight: 600;
+            margin-top: 12px;
+            font-size: 20px;
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 20px;
+            display: none;
+            color: #12343b;
+            animation: fadeIn 0.3s ease;
+            border-left: 7px solid #4fb286;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .result-title {
+            font-size: 34px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .risk-badge {
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 700;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+
+        .analysis-text {
+            font-size: 20px;
+            line-height: 1.7;
+            margin: 10px 0 18px;
+            color: #21434a;
+            font-weight: 500;
+        }
+
+        .extracted-text-box {
+            display: none;
+            margin-top: 14px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: #f7fafb;
+            border: 1px dashed #b8c7cc;
+            color: #21434a;
+            font-size: 17px;
+            line-height: 1.7;
+            font-weight: 500;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin: 20px 0 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #16373f;
+        }
+
+        .result-list {
+            margin: 0;
+            padding-left: 22px;
+            line-height: 1.7;
+        }
+
+        .result-list li {
+            margin-bottom: 10px;
+            font-size: 18px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .confidence-box,
+        .advice-box {
+            margin-top: 18px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.6);
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            text-decoration: none;
+            color: #1f4d3f;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .high-risk {
+            background: linear-gradient(180deg, #fff0f0, #ffe7e7);
+            border-left-color: #e53935;
+        }
+
+        .medium-risk {
+            background: linear-gradient(180deg, #fff8ec, #fff1dd);
+            border-left-color: #fb8c00;
+        }
+
+        .low-risk {
+            background: linear-gradient(180deg, #ecfff3, #e3f9eb);
+            border-left-color: #2e7d32;
+        }
+
+        .high-risk .risk-badge {
+            color: #b71c1c;
+            background: #ffe0e0;
+        }
+
+        .medium-risk .risk-badge {
+            color: #c46b00;
+            background: #fff0d7;
+        }
+
+        .low-risk .risk-badge {
+            color: #1b5e20;
+            background: #ddf6e2;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .checker-container {
+                margin: 22px 14px;
+                padding: 22px;
+            }
+
+            .checker-container h1 {
+                font-size: 30px;
+            }
+
+            .result-title {
+                font-size: 22px;
+            }
+
+            .smart-input-box {
+                flex-wrap: wrap;
+                border-radius: 18px;
+            }
+
+            .news-input {
+                width: 100%;
+            }
+
+            .analyze-btn {
+                width: 100%;
+            }
+        }
+
+#imagePreview:hover{
+    transform: scale(1.05);
+    transition: 0.3s;
+}
+
+/* 🔥 Robot Styles */
+#ai-robot {
+    position: fixed;
+    bottom: 20px;
+    right: 50px;
+    width: 300px;
+    height: 500px;
+    z-index: 9999;
+    pointer-events: none;
+    transition: transform 0.5s ease-in-out;
+}
+#ai-robot img {
+    width: 120%;
+    height: 120%;
+}
+
+
+.robot-thinking-box {
+    position: fixed;
+    bottom: 400px;  /* 👈 HEAD ke upar shift */
+    right: 220px;   /* 👈 thoda left lao */
+
+    max-width: 260px;
+    padding: 14px 18px;
+    background: #ffffff;
+    border-radius: 20px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #1f4037;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    
+   font-size: 22px;
+    font-weight: 600;
+    color: #1f4037;
+   
+    z-index: 9999;
+    display: none;
+}
+
+/* ☁️ Cloud circles */
+.robot-thinking-box::before,
+.robot-thinking-box::after {
+    content: "";
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+}
+
+/* small bubble */
+.robot-thinking-box::before {
+    width: 16px;
+    height: 16px;
+    bottom: -10px;
+    right: 30px;
+}
+
+/* medium bubble */
+.robot-thinking-box::after {
+    width: 10px;
+    height: 10px;
+    bottom: -20px;
+    right: 20px;
+}
+
+
+
+
+
+#mic-btn {
+    font-size: 25px;
+    padding: 8px 12px;
+    border-radius: 50%;
+    border: none;
+    background: #4caf50;
+    color: white;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+#mic-btn:hover {
+    background:#388e3c;  /* 👈 thoda light black hover */
+
+}
+
+
+
+    </style>
+</head>
+
+<!-- 🤖 ROBOT -->
+<div id="ai-robot">
+   <img src="{{ url_for('static', filename='images/robot_blink.gif') }}">
+</div>
+
+<!-- ☁️ THINKING BOX -->
+<div id="robot-thinking-box" class="robot-thinking-box"></div>
+
+<body>
+
+    <div class="topbar">Sentinel AI - Fake News Checker</div>
+
+    <div class="checker-container">
+        <h1>📰 Fake News Checker</h1>
+        <p>Type suspicious news or upload a screenshot, then let Sentinel AI analyze it.</p>
+
+        <form id="fakeNewsForm" enctype="multipart/form-data" onsubmit="return false;">
+            <div class="smart-input-wrap">
+                <div class="smart-input-box">
+                    <input
+                        type="text"
+                        name="news_text"
+                        id="news_text"
+                        class="news-input"
+                        placeholder="Type suspicious news here..."
+                        autocomplete="off"
+                    >
+
+                    <input
+                        type="file"
+                        name="news_image"
+                        id="news_image"
+                        accept="image/*"
+                        class="hidden-file-input"
+                    >
+
+                    <button type="button" class="upload-btn" id="uploadTrigger" title="Upload image">
+                        ➕
+                    </button>
+
+
+ <button type="button" onclick="startListening(event)" id="mic-btn">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+        <path d="M12 15c1.66 0 3-1.34 3-3V5a3 3 0 0 0-6 0v7c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V22h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+    </svg>
+</button>
+
+                    <button type="submit" class="analyze-btn" id="analyzeBtn">
+                        🛡️Analyze
+                    </button>
+                </div>
+
+
+
+
+
+                <div id="fileNamePreview" class="file-name-preview"></div>
+<img id="imagePreview" style="max-width:300px; margin-top:15px; display:none; border-radius:12px;" />
+                <div class="loading-text" id="loadingText">🤖 Sentinel AI is analyzing this claim...</div>
+            </div>
+        </form>
+
+        <div class="result-box" id="resultBox">
+            <div class="result-header">
+                <div class="result-title" id="resultTitle">Result</div>
+                <div class="risk-badge" id="riskBadge">RISK</div>
+            </div>
+
+            <div class="analysis-text" id="analysisText"></div>
+
+            <div id="extractedTextBox" class="extracted-text-box"></div>
+
+            <div class="section-title">Red Flags Detected</div>
+            <ul class="result-list" id="reasonList"></ul>
+
+            <div class="confidence-box" id="confidenceText"></div>
+            <div class="advice-box" id="adviceText"></div>
+        </div>
+
+  
+
+   <!-- SAME HTML ABOVE (NO CHANGE) -->
+
+<script>
+    const form = document.getElementById("fakeNewsForm");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const riskBadge = document.getElementById("riskBadge");
+    const analysisText = document.getElementById("analysisText");
+    const reasonList = document.getElementById("reasonList");
+    const adviceText = document.getElementById("adviceText");
+    const confidenceText = document.getElementById("confidenceText");
+    const loadingText = document.getElementById("loadingText");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const newsImage = document.getElementById("news_image");
+    const fileNamePreview = document.getElementById("fileNamePreview");
+    const imagePreview = document.getElementById("imagePreview");
+    const extractedTextBox = document.getElementById("extractedTextBox");
+    const uploadTrigger = document.getElementById("uploadTrigger");
+
+    uploadTrigger.addEventListener("click", function () {
+        newsImage.click();
+    });
+
+newsImage.addEventListener("change", function () {
+    if (this.files.length > 0) {
+        const file = this.files[0];
+
+        // File name
+        fileNamePreview.innerText = "🖼 Selected file: " + file.name;
+
+        // Image preview
+        const reader = new FileReader();
+
+        reader.onload = function(e){
+            imagePreview.src = e.target.result;
+            imagePreview.style.display = "block";
+        }
+
+        reader.readAsDataURL(file);
+
+    } else {
+        fileNamePreview.innerText = "";
+        imagePreview.style.display = "none";
+    }
+});
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        
+        robotThinking();
+
+        const formData = new FormData(form);
+
+        loadingText.style.display = "block";
+
+        
+        robotDone();
+
+        analyzeBtn.disabled = true;
+        resultBox.style.display = "none";
+        resultBox.classList.remove("high-risk", "medium-risk", "low-risk");
+        reasonList.innerHTML = "";
+        extractedTextBox.style.display = "none";
+        extractedTextBox.innerText = "";
+
+     await new Promise(resolve => setTimeout(resolve, 3000));
+
+        try {
+            const response = await fetch("/analyze-fake-news", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            loadingText.style.display = "none";
+            analyzeBtn.disabled = false;
+
+            if (data.status === "error") {
+                resultTitle.innerText = "❌ Error";
+                riskBadge.innerText = "INPUT ERROR";
+                analysisText.innerText = data.message;
+                resultBox.classList.add("medium-risk");
+            } else {
+
+                // 🔥 NEW VERDICT LOGIC
+                if (data.verdict.includes("Fake")) {
+                    resultBox.classList.add("high-risk");
+                    resultTitle.innerText = "⚠️  Fake News";
+                    riskBadge.innerText = "FAKE";
+
+                } else if (data.verdict.includes("True")) {
+                    resultBox.classList.add("low-risk");
+                    resultTitle.innerText = "✅  True";
+                    riskBadge.innerText = "TRUE";
+
+                } else if (data.verdict.includes("Misleading")) {
+                    resultBox.classList.add("medium-risk");
+                    resultTitle.innerText = "🟠 Misleading Content";
+                    riskBadge.innerText = "MISLEADING";
+
+                } else {
+                    resultBox.classList.add("medium-risk");
+                    resultTitle.innerText = "⚪ Unverified";
+                    riskBadge.innerText = "UNVERIFIED";
+                }
+
+                // 🔥 SUMMARY
+                analysisText.innerText = data.summary;
+
+                // 🔥 OCR TEXT SHOW
+                if (data.extracted_text && data.extracted_text.trim() !== "") {
+                    extractedTextBox.style.display = "block";
+                    extractedTextBox.innerText = "📝 Extracted Text: " + data.extracted_text;
+                }
+
+                // 🔥 REASONS
+                data.reasons.forEach(reason => {
+                    const li = document.createElement("li");
+                    li.textContent = reason;
+                    reasonList.appendChild(li);
+                });
+
+                // 🔥 SUGGESTION
+                adviceText.innerText = "💡 " + data.suggestion;
+
+                // ❌ REMOVE OLD CONFIDENCE (not used now)
+                confidenceText.innerText = "";
+            }
+
+            resultBox.style.display = "block";
+
+        } catch (error) {
+            loadingText.style.display = "none";
+            analyzeBtn.disabled = false;
+
+            resultBox.classList.add("medium-risk");
+            resultTitle.innerText = "⚠️ Error";
+            riskBadge.innerText = "SYSTEM ERROR";
+            analysisText.innerText = "Server issue. Check backend.";
+            resultBox.style.display = "block";
+        }
+    });
+    </script>
+
+
+
+
+<script>
+const robotThinkingBox = document.getElementById("robot-thinking-box");
+
+// 👋 Page open pe
+window.addEventListener("load", () => {
+    setTimeout(() => {
+        robotThinkingBox.style.display = "block";
+        robotThinkingBox.innerText =
+            "🔍 Ready to detect fake news!\nEnter news & click analyze 😎";
+    }, 1500);
+});
+
+// 🧠 Analyze start
+function robotThinking() {
+    robotThinkingBox.style.display = "block";
+    robotThinkingBox.innerText =
+        "🤖 Checking news authenticity...\nPlease wait 🤔";
+}
+
+// ✅ Result ke baad
+function robotDone() {
+    setTimeout(() => {
+        robotThinkingBox.style.display = "block";
+        robotThinkingBox.innerText =
+            "✔️ Analysis complete. Carefully examine..\n the result and stay informed.\n I'm here if you need further assistance.😎"
+    }, 1000);
+}
+</script>
+
+
+
+<script>
+function startListening(e) {
+
+    // 🔥 FORM SUBMIT ROKO
+    if (e) e.preventDefault();
+
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+    recognition.lang = "en-US";
+
+    // 🎤 mic start color
+    recognition.onstart = () => {
+        document.getElementById("mic-btn").style.background = "#ff4d4d";
+    };
+
+    // 🎤 mic stop color
+    recognition.onend = () => {
+        document.getElementById("mic-btn").style.background = "#4caf50";
+    };
+
+    // 🎤 speech result
+    recognition.onresult = (event) => {
+
+        const speechText = event.results[0][0].transcript;
+
+        // ✅ IMPORTANT: correct input id
+        const inputBox = document.getElementById("news_text");
+
+        if (inputBox) {
+            inputBox.value = speechText;
+
+            // 🔥 button enable ke liye event trigger
+            inputBox.dispatchEvent(new Event("input"));
+        }
+    };
+
+    recognition.start();
+}
+</script>
+
+
+
+
+</body>
+</html>

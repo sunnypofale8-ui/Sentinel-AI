@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sentinel AI - Smart Digital Security</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f9;
+}
+
+/* NAVBAR */
+.navbar{
+    background: linear-gradient(90deg,#1f4037,#99f2c8);
+    padding:15px 50px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    
+}
+
+.logo{
+    font-size:22px;
+    font-weight:bold;
+    color:white;
+}
+
+.nav-links a{
+    color:white;
+    text-decoration:none;
+    margin-left:30px;
+    font-weight:700;
+     font-size:25px;
+    
+}
+
+/* HERO */
+.hero{
+    text-align:center;
+    padding:80px 20px;
+}
+
+.hero h1{
+    font-size:50px;
+    color:#1f4037;
+}
+
+.hero p{
+    font-size:30px;
+    color:#555;
+    margin-bottom:30px;
+    font-weight:bold;
+}
+
+/* BUTTONS */
+.btn{
+    padding:12px 28px;
+    border-radius:30px;
+    text-decoration:none;
+    margin:10px;
+    font-weight:bold;
+    transition:0.3s;
+    font-size:20px;
+}
+
+.btn-primary{
+    background: linear-gradient(90deg,#1f4037,#99f2c8);
+    color:white;
+}
+
+.btn-primary:hover{
+    opacity:0.9;
+}
+
+.btn-outline{
+    border:2px solid #1f4037;
+    color:#1f4037;
+}
+
+.btn-outline:hover{
+    background:#1f4037;
+    color:white;
+}
+
+/* AI SECTION */
+.ai-section{
+    background: linear-gradient(135deg,#e8f5e9,#f1fff8);
+    text-align:center;
+    padding:10px 10px;
+}
+
+.ai-section h2{
+    font-size:32px;
+    color:#1f4037;
+     margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.ai-section h3{
+    font-size:22px;
+    color:#2e7d32;
+    margin-top:5px;
+}
+
+.ai-section p{
+    color:#555;
+    font-size:25px;
+    margin-top:10px;
+    margin-bottom:30px;
+     font-weight:bold;
+}
+
+.ai-box{
+    background:white;
+    padding:30px;
+    max-width:600px;
+    margin:auto;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    font-weight:bold;
+}
+
+/* FEATURES */
+.features{
+    background:white;
+    padding:50px 30px;
+    text-align:center;
+    font-size:30px;
+}
+
+.feature-box{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    flex-wrap:wrap;
+}
+
+.card{
+    background:#f4f6f9;
+    padding:30px;
+    width:550px;
+    border-radius:15px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+    transition:0.3s;
+    font-weight:bold;
+    font-size:25px;
+    
+}
+
+.card:hover{
+    transform:translateY(-8px);
+}
+
+/* FOOTER */
+footer{
+    text-align:center;
+    padding:20px;
+    background:#1f4037;
+    color:white;
+   font-size:18px;
+}
+
+
+.cta-line {
+    margin-top: 30px;
+    font-size: 30px;
+    font-weight: 700;
+    color: #1f4037;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">Sentinel AI</div>
+
+    <div class="nav-links">
+        <a href="/login">Login</a>
+        <a href="/signup">Signup</a>
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Secure Your Digital World Learn Smarter with Sentinel AI</h1>
+    <p>Get instant answers, detect cyber threats in real-time,<br>
+    and verify information with powerful AI — all in one smart platform 🤖⚡🔐
+</p>
+    <a href="/signup" class="btn btn-primary">Get Started</a>
+    <a href="/login" class="btn btn-outline">Login</a>
+</div>
+
+
+
+
+<!-- AI ASSISTANT SECTION -->
+<div class="ai-section" style="
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    padding:80px 20px;
+    background: linear-gradient(135deg,#e8f5e9,#f1fff8);
+">
+
+    <!-- Left side: AI Text & Box -->
+    <div class="ai-text" style="
+        max-width:600px;
+        text-align:center;
+        margin-left:700px; /* Thoda left shift */
+    ">
+        <h2>🤖 AI Study Assistant</h2>
+        <h3>Your Smart AI Study Partner for Faster Learning & Better Understanding.</h3>
+        <p>Think Better. Learn Faster. Achieve More.</p>
+
+        <div class="ai-box" style="
+            background:white;
+            padding:30px;
+            border-radius:15px;
+            box-shadow:0 10px 25px rgba(0,0,0,0.1);
+            font-weight:bold;
+        ">
+            <p>
+                Get instant answers, clear explanations, and concept-based learning support —
+                designed specially for students to learn faster and better.
+            </p>
+
+            <a href="/signup" class="btn btn-primary" style="
+                padding:12px 28px;
+                border-radius:30px;
+                text-decoration:none;
+                margin-top:10px;
+                display:inline-block;
+            ">Start Learning</a>
+        </div>
+    </div>
+
+    <!-- Right side: Robot -->
+    <div class="ai-robot" style="
+        max-width:500px;
+        margin-right:20px;
+    ">
+        <img src="{{ url_for('static', filename='images/robot_blink.gif') }}" 
+             alt="Sentinel AI Robot" 
+             style="
+                width:100%;
+                border-radius:20px;
+                animation: float 3s ease-in-out infinite;
+                 margin-top: 40px;
+             ">
+    </div>
+</div>
+
+<!-- ROBOT FLOAT ANIMATION -->
+<style>
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Responsive for Mobile */
+@media (max-width: 768px) {
+    .ai-section {
+        flex-direction: column;
+        text-align:center;
+    }
+
+    .ai-text {
+        margin-left:0;
+        margin-bottom:30px;
+    }
+
+    .ai-robot {
+        margin-right:0;
+    }
+}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- FEATURES -->
+<div class="features">
+    <h2>Your Smart Digital Protection & Learning Partner</h2>
+
+    <div class="feature-box">
+        <div class="card">
+            <h3>🤖 AI Assistant</h3>
+            <p>Learn smarter with your personal AI tutor that gives instant answers, explains complex concepts in simple language, and helps you solve problems faster than ever..</p>
+        </div>
+
+        <div class="card">
+            <h3>🔍 Fake News Checker</h3>
+            <p>Verify information instantly with AI-powered fact checking that detects fake news and gives you reliable, trustworthy insights in seconds.</p>
+        </div>
+
+        <div class="card">
+            <h3>🛡️ Cyber Safety Scanner</h3>
+            <p>Stay protected online with intelligent threat detection that scans links, emails, and content in real-time to keep you safe from scams and cyber risks.</p>
+        </div>
+    </div>
+
+<p class="cta-line">
+    ✨ Experience the future of learning and digital safety — all in one powerful AI platform 🚀🤖
+</p>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+    © 2026 Sentinel AI | Your Digital Study & Security Friend 🤖
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile - CodeSaathi</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Segoe UI;
+    background: linear-gradient(135deg,#1f4037,#99f2c8);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* PROFILE CARD */
+.card{
+    background:white;
+    padding:40px;
+    width:350px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.card h2{
+    margin-bottom:25px;
+    color:#1f4037;
+}
+
+.info{
+    text-align:left;
+    margin-bottom:25px;
+}
+
+.info p{
+    padding:10px;
+    background:#f4f6f9;
+    border-radius:10px;
+    margin:10px 0;
+}
+
+/* BUTTON */
+.logout-btn{
+    padding:12px 25px;
+    border:none;
+    border-radius:30px;
+    background:#e74c3c;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    width:100%;
+    transition:0.3s;
+}
+
+.logout-btn:hover{
+    background:#c0392b;
+}
+
+.back{
+    display:block;
+    margin-top:20px;
+    text-decoration:none;
+    color:#1f4037;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+    <h2>👤 User Profile</h2>
+
+    <div class="info">
+        <p><b>Name:</b> {{ session['user'] }}</p>
+        <p><b>Email:</b> {{ session['email'] }}</p>
+    </div>
+
+    <a href="{{ url_for('logout') }}">
+        <button class="logout-btn">Logout</button>
+    </a>
+
+    <a href="{{ url_for('dashboard') }}" class="back">
+         Back 
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Cyber Safety Scanner - Sentinel AI</title>
+
+<style>
+
+/* ===== BODY ===== */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f8;
+}
+
+/* ===== HEADER ===== */
+.header {
+    background: linear-gradient(90deg, #2e7d5b, #66bb6a);
+    color: white;
+    padding: 15px 30px;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+/* ===== MAIN BOX ===== */
+.container {
+    display: flex;
+    justify-content: center;
+    margin-top: 80px;
+}
+.card {
+    width: 90%;         /* 🔥 responsive */
+    max-width: 1000px;   /* 🔥 perfect size */
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    text-align: center;
+        font-size: 25px; 
+}
+
+/* ===== INPUT BOX ===== */
+.input-box {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    max-width: 900px;   /* 🔥 box ki width */
+
+    padding: 10px 20px;
+    border-radius: 30px;
+    border: 2px solid #e0e0e0;
+    background: #fafafa;
+
+    margin: 20px auto;
+}
+
+.input-box textarea {
+    flex: 1;
+
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+
+    font-size: 25px;   /* 🔥 sirf text size */
+    line-height: 1.5;
+    font-weight: 500;
+    height: 40px;      /* 🔥 text ke liye space */
+}
+
+.input-box textarea::placeholder {
+    font-size: 18px;
+    color: #888;
+}
+
+/* ===== FILE BUTTON ===== */
+ .file-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-size: 25px;
+            background: #f3f7f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.25s ease;
+        }
+
+  .file-btn:hover {
+            background: #e8f4ee;
+            transform: translateY(-1px);
+        }
+
+/* ===== ANALYZE BUTTON ===== */
+      .analyze-btn {
+            border: none;
+            border-radius: 16px;
+            padding: 14px 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(90deg, #1f4d3f, #8ee3b5);
+            box-shadow: 0 8px 18px rgba(31, 77, 63, 0.18);
+            transition: 0.25s ease;
+              margin-left: 13px;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.96;
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+
+
+        .hidden-file-input {
+            display: none;
+        }
+
+        .file-name-preview {
+            margin-top: 12px;
+            color: #45636c;
+            font-weight: 600;
+            font-size: 15px;
+            min-height: 22px;
+        }
+
+        .loading-text {
+            color: #45636c;
+            display: none;
+            font-weight: 600;
+            margin-top: 12px;
+            font-size: 15px;
+        }
+
+/* ===== RESULT CARD BASE ===== */
+.result-card {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: left;
+    white-space: pre-wrap;
+}
+
+/* 🔴 HIGH RISK */
+.high-risk {
+    background: #ffe5e5;
+    border-left: 5px solid red;
+}
+
+/* 🟡 MEDIUM RISK */
+.medium-risk {
+    background: #fff8e1;
+    border-left: 5px solid orange;
+}
+
+/* 🟢 LOW RISK */
+.low-risk {
+    background: #e8f5e9;
+    border-left: 5px solid #4caf50;
+}
+
+
+/* 🔥 Robot Styles */
+#ai-robot {
+    position: fixed;
+    bottom: 20px;
+    right: 50px;
+    width: 300px;
+    height: 500px;
+    z-index: 9999;
+    pointer-events: none;
+    transition: transform 0.5s ease-in-out;
+}
+#ai-robot img {
+    width: 120%;
+    height: 120%;
+}
+
+
+.robot-thinking-box {
+    position: fixed;
+    bottom: 400px;  /* 👈 HEAD ke upar shift */
+    right: 220px;   /* 👈 thoda left lao */
+
+    max-width: 260px;
+    padding: 14px 18px;
+    background: #ffffff;
+    border-radius: 20px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #1f4037;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    
+   font-size: 22px;
+    font-weight: 600;
+    color: #1f4037;
+   
+    z-index: 9999;
+    display: none;
+}
+
+/* ☁️ Cloud circles */
+.robot-thinking-box::before,
+.robot-thinking-box::after {
+    content: "";
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+}
+
+/* small bubble */
+.robot-thinking-box::before {
+    width: 16px;
+    height: 16px;
+    bottom: -10px;
+    right: 30px;
+}
+
+/* medium bubble */
+.robot-thinking-box::after {
+    width: 10px;
+    height: 10px;
+    bottom: -20px;
+    right: 20px;
+}
+
+
+
+
+.result-card {
+    margin: 25px auto;
+    padding: 20px 25px;
+    border-radius: 15px;
+    text-align: left;
+    white-space: normal;       /* line break properly */
+    display: inline-block;     
+    width: auto;
+    max-width: 95%;            /* responsive */
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08); /* soft shadow for premium look */
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    background: #f5fdf5;       /* Low-risk default color */
+}
+
+/* Different risk colors */
+.high-risk {
+    background: #ffe5e5;
+    border-left: 6px solid red;
+}
+
+.medium-risk {
+    background: #fff8e1;
+    border-left: 6px solid orange;
+}
+
+.low-risk {
+    background: #e8f5e9;
+    border-left: 6px solid #4caf50;
+}
+
+/* Content styling inside */
+.result-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;          /* spacing between items */
+}
+
+.result-item {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.5);  /* subtle background */
+    line-height: 1.5;
+}
+
+/* Icons + text bold */
+.result-item strong {
+    font-weight: 600;
+    margin-right: 5px;
+}
+
+
+
+
+#mic-btn {
+    font-size: 25px;
+    padding: 8px 12px;
+    border-radius: 50%;
+    border: none;
+    background: #4caf50;
+    color: white;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+#mic-btn:hover {
+    background:#388e3c;  /* 👈 thoda light black hover */
+
+}
+
+
+
+</style>
+</head>
+
+<body>
+
+<!-- 🤖 Robot -->
+<div id="ai-robot">
+   <img src="{{ url_for('static', filename='images/robot_blink.gif') }}">
+</div>
+
+<!-- 💬 Robot Thinking Box -->
+<div id="robot-thinking-box" class="robot-thinking-box">
+   
+</div>
+
+
+
+<div class="header">
+    Sentinel AI - Cyber Safety Scanner
+</div>
+
+<div class="container">
+    <div class="card">
+
+        <h2>🔐 Cyber Safety Scanner</h2>
+        <p>Security is our identity, your data is our responsibility</p>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="input-box">
+     <textarea id="cyberInput" name="text" placeholder="Type suspicious URL, Emails here..."></textarea>
+
+                <label class="file-btn">
+                    ➕
+                    <input type="file" name="image" hidden onchange="previewImage(event)">
+
+                </label>
+
+
+
+<button type="button" onclick="startListening(event)" id="mic-btn">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+        <path d="M12 15c1.66 0 3-1.34 3-3V5a3 3 0 0 0-6 0v7c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V22h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+    </svg>
+</button>
+
+
+
+                <button class="analyze-btn" type="submit">🛡️Analyze</button>
+            </div>
+
+        </form>
+<img id="preview" src="" style="display:none; max-width:300px; margin-top:15px; border-radius:10px;">
+
+<div id="loading" style="display:none; margin-top:15px; color:#2e7d5b; font-weight:600;">
+    🤖 AI is thinking...
+</div>
+
+{% if result %}
+
+{% set lower = result.lower() %}
+
+{% if 'risk level: high' in lower %}
+    <div class="result-card high-risk">
+{% elif 'risk level: medium' in lower %}
+    <div class="result-card medium-risk">
+{% elif 'risk level: low' in lower %}
+    <div class="result-card low-risk">
+{% else %}
+    <div class="result-card">
+{% endif %}
+
+  
+
+<div class="result-content">
+
+    <div class="result-item">
+        <strong>🔎 Risk Level:</strong> {{ result.split('Risk Level:')[1].split('\n')[0] if 'Risk Level:' in result else '' }}
+    </div>
+
+    <div class="result-item">
+        <strong>⚠️ Threat Type:</strong> {{ result.split('Threat Type:')[1].split('\n')[0] if 'Threat Type:' in result else '' }}
+    </div>
+
+    <div class="result-item">
+        <strong>🧠 Reason:</strong>
+        <p>{{ result.split('Reason:')[1].split('Detailed')[0] if 'Reason:' in result else '' }}</p>
+    </div>
+
+    <div class="result-item">
+        <strong>📊 Confidence:</strong> {{ result.split('Confidence Score:')[1].split('\n')[0] if 'Confidence Score:' in result else '' }}
+    </div>
+
+    <div class="result-item">
+        <strong>🛡️ Safety Advice:</strong>
+        <p>{{ result.split('Safety Advice:')[1] if 'Safety Advice:' in result else '' }}</p>
+    </div>
+
+</div>
+
+    </div>
+
+{% endif %}
+       
+    </div>
+
+
+
+<script>
+document.querySelector("form").addEventListener("submit", function() {
+    document.getElementById("loading").style.display = "block";
+});
+</script>
+
+<script>
+function previewImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById("preview");
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    }
+}
+</script>
+
+<script>
+const robotBox = document.getElementById("robot-thinking-box");
+const form = document.querySelector("form");
+
+// 🧠 Form submit → thinking show
+form.addEventListener("submit", () => {
+    robotBox.style.display = "block";
+    robotBox.innerText =
+    "🤖 Analyzing security risk...\nChecking deeply for accurate result...";
+});
+
+// 🚀 Page load logic
+window.addEventListener("load", () => {
+
+    const result = document.querySelector(".result-card");
+
+    // ✅ CASE 1: RESULT PAGE
+    if (result) {
+        robotBox.style.display = "block";
+
+        setTimeout(() => {
+          robotBox.innerText =
+`✅ Scan complete!
+I've analyzed the potential risks.
+Review the results below carefully.
+Need a deeper explanation?
+Ask in Our AI Assistant 🤓`;
+        }, 3000);
+
+        return; // ❌ STOP — greeting nahi chalega
+    }
+
+    // ✅ CASE 2: FIRST TIME PAGE (NO RESULT)
+    setTimeout(() => {
+        robotBox.style.display = "block";
+        robotBox.innerText =
+        "🛡️Hii I am Sentinel Your Protector, I’ll help you detect threats\nPaste a suspicious Email, message, URL or image and Click Analyze✅";
+    }, 1200);
+
+});
+</script>
+
+
+<script>
+function startListening(e) {
+
+    // 🔥 FORM SUBMIT ROKO
+    if (e) e.preventDefault();
+
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+    recognition.lang = "en-US";
+
+    // 🎤 mic start
+    recognition.onstart = () => {
+        document.getElementById("mic-btn").style.background = "#ff4d4d";
+    };
+
+    // 🎤 mic stop
+    recognition.onend = () => {
+        document.getElementById("mic-btn").style.background = "#4caf50";
+    };
+
+    // 🎤 result
+    recognition.onresult = (event) => {
+
+        const speechText = event.results[0][0].transcript;
+
+        const inputBox = document.getElementById("cyberInput");
+
+        if (inputBox) {
+            inputBox.value = speechText;
+
+            // UI update only (NO auto submit)
+            inputBox.dispatchEvent(new Event("input"));
+        }
+    };
+
+    recognition.start();
+}
+</script>
+
+
+
+
+</div>
+
+</body>
+</html>
